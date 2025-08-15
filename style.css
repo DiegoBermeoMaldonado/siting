@@ -1,0 +1,330 @@
+/* Estilos globales */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #333;
+  background-color: #fafafa;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Contenedor general que divide la página en panel de invitados y plano */
+#container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Paneles laterales (invitados y mesas) */
+.sidebar {
+  background-color: #ffffff;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Panel de invitados (izquierda) */
+#guest-panel {
+  flex: 0 0 180px;
+  border-right: 1px solid #ddd;
+}
+
+/* Panel de mesas (derecha) */
+#table-panel {
+  flex: 0 0 240px;
+  border-left: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+#guest-panel h2,
+#table-panel h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+/* Contenedor del listado */
+#guests {
+  list-style: none;
+}
+
+/* Cada invitado */
+.guest {
+  background-color: #eef2f7;
+  border: 1px solid #c3cfe4;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  cursor: grab;
+  user-select: none;
+  width: fit-content;
+}
+
+.guest.dragging {
+  opacity: 0.5;
+}
+
+/* Instrucciones en el panel de invitados */
+#guest-list .instructions {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.3;
+}
+
+/* Contenedor del plano (central) */
+#plan-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Contenedor que envuelve el plano. Permite desplazamiento cuando el plano está escalado */
+#floor-plan-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  position: relative;
+  padding: 16px;
+}
+
+/* Elemento que contiene la imagen del plano y elementos arrastrados */
+#floor-plan {
+  position: relative;
+  width: 100%;
+  /* El padding-bottom define la relación de aspecto de la imagen (alto/ancho). La imagen original es aproximadamente 1087×768 píxeles → 768/1087 ≈ 0.7075. */
+  padding-bottom: 70.75%;
+  /* En esta versión la imagen del plano se reemplaza por un fondo neutro para priorizar
+     la claridad visual de las mesas interactivas. Si se desea volver a mostrar la
+     imagen del plano, puede restaurarse la propiedad background-image y ajustar
+     el brillo. */
+  background-image: none;
+  background-color: #f5f8ff;
+  border: 1px solid #ddd;
+  /* La escala por defecto será 1; se ajustará dinámicamente mediante el control de zoom */
+  transform: scale(1);
+  transform-origin: top left;
+  /* Se eliminan filtros para mantener colores claros */
+  filter: none;
+}
+
+/* Controles de zoom */
+#zoom-controls {
+  padding: 8px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#zoom-controls label {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+#zoom-range {
+  flex: 1 1 auto;
+}
+
+/* Estilos del listado de asignaciones y botón de exportar (en el panel derecho) */
+#assignment-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+#assignment-table th,
+#assignment-table td {
+  border: 1px solid #ddd;
+  padding: 4px;
+  text-align: left;
+}
+
+#assignment-table th {
+  background-color: #f5f5f5;
+  font-weight: bold;
+}
+
+#export-button {
+  display: inline-block;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  background-color: #3c8dbc;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#export-button:hover {
+  background-color: #327ab7;
+}
+
+/* Botón para exportar la imagen del seating chart */
+#export-image-button {
+  display: inline-block;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  background-color: #5b8bbf;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+#export-image-button:hover {
+  background-color: #4f7ca8;
+}
+
+/* --------------------------------------------------------------------------
+ * Estilos para el seating chart interactivo
+ *
+ * En esta nueva versión las mesas se representan como círculos dentro de
+ * contenedores rectangulares organizados en una cuadrícula flexible. Cada
+ * mesa contiene un círculo central y una serie de asientos distribuidos
+ * radialmente alrededor de él. Los nombres de los invitados se muestran
+ * abreviados dentro de pequeñas pastillas circulares. El diseño busca ser
+ * más visual y divertido, priorizando la experiencia de usuario.
+ */
+
+/* Contenedor de cada mesa en el plano. Se posiciona de forma absoluta
+ * respecto al plano y actúa como marco para el círculo de la mesa y sus
+ * asientos. Sus dimensiones y posición se calculan en JS. */
+.table {
+  position: absolute;
+  /* Un borde sutil para ayudar a diferenciar cada mesa (opcional) */
+  /* border: 1px dashed #ccc; */
+  pointer-events: auto;
+}
+
+/* Círculo central que representa la mesa físicamente. Se centra dentro
+ * del contenedor de la mesa y se colorea ligeramente para distinguirlo
+ * del fondo. Se coloca debajo de las sillas (z-index menor). */
+.table-circle {
+  position: absolute;
+  top: 20%;
+  left: 20%;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  /* Mesa central con un tono más claro para un look más amigable */
+  background-color: #f7faff;
+  border: 2px solid #c9d4e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Las mesas de forma rectangular tienen bordes menos redondeados. Ajustamos el
+ * radio del borde para dar un aspecto cuadrado/rectangular y mantenemos la
+ * misma anchura y altura proporcional. */
+.table[data-shape='rect'] .table-circle {
+  border-radius: 8%;
+}
+
+/* Número de mesa mostrado sobre el círculo central. Se centra
+ * completamente y no intercepta eventos para no interferir con el arrastre. */
+.table-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #444;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Asientos dispuestos alrededor de la mesa. Cada asiento es un
+ * círculo pequeño con un borde, que cambia de color cuando está ocupado.
+ * Se posicionan mediante JS con valores left y top relativos al contenedor
+ * de la mesa. */
+.seat {
+  position: absolute;
+  border: 1px solid #b5c5dc;
+  /* El color de fondo y del borde de cada asiento se establece dinámicamente
+     desde el script para que cada mesa tenga su propio color distintivo. */
+  background-color: transparent;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: #2c3e50;
+  overflow: hidden;
+  z-index: 3;
+}
+
+/* Cuando un asiento está ocupado se colorea distinto para destacar */
+.seat.occupied {
+  /* El fondo del asiento ocupado se define desde el script de manera dinámica */
+  background-color: transparent;
+}
+
+/* Nombre abreviado del invitado en la silla. Utiliza ellipsis para evitar
+ * desbordar el espacio del asiento. */
+.seat .seat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Botón para eliminar al invitado de la silla. Se posiciona en la
+ * esquina superior derecha del asiento y permanece visible siempre que
+ * el asiento esté ocupado. */
+.seat .remove-seat {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fdfdfe;
+  border: 1px solid #b0bcd0;
+  font-size: 0.65rem;
+  color: #56637a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+}
+
+/* Invitados (lista de nombres) */
+.guest {
+  background-color: #eef2f7;
+  border: 1px solid #c3cfe4;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  cursor: grab;
+  user-select: none;
+  width: fit-content;
+  font-size: 0.8rem;
+}
+
+.guest.dragging {
+  opacity: 0.5;
+}
+
+/* Configuración de cursor para el panel del plano */
+#floor-plan-wrapper {
+  cursor: grab;
+}
+
+#floor-plan-wrapper.panning {
+  cursor: grabbing;
+}

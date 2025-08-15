@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asignación de invitados</title>
+  <!-- Agregamos un parámetro de versión a los recursos para evitar problemas de cacheo -->
+  <!-- Cargamos la hoja de estilos sin parámetros. Para forzar la recarga de
+       modificaciones en entornos de archivos locales, se recomienda vaciar la
+       caché del navegador si fuera necesario. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Contenedor principal: se divide en tres paneles (invitados, plano y mesas) -->
+  <div id="container">
+    <!-- Panel de invitados (izquierda) -->
+    <div id="guest-panel" class="sidebar">
+      <h2>Invitados</h2>
+      <ul id="guests">
+        <!-- Los nombres de los invitados se generan dinámicamente desde script.js -->
+      </ul>
+      <div class="instructions">
+        Arrastra un nombre a una mesa para asignarlo. Puedes moverlo entre mesas o devolverlo a la lista. Los cambios se guardarán automáticamente.
+      </div>
+    </div>
+    <!-- Contenedor del plano (centro) -->
+    <div id="plan-container">
+      <!-- Controles de zoom -->
+      <div id="zoom-controls">
+        <label for="zoom-range">Zoom:</label>
+        <input type="range" id="zoom-range" min="0.5" max="2.5" step="0.1" value="1.6">
+      </div>
+      <!-- Contenedor de escalado: permite aumentar el tamaño del plano sin afectar la lógica -->
+      <div id="floor-plan-wrapper">
+        <div id="floor-plan"></div>
+      </div>
+    </div>
+    <!-- Panel de asignaciones (derecha) -->
+    <div id="table-panel" class="sidebar">
+      <h2>Asignaciones</h2>
+      <table id="assignment-table">
+        <thead>
+          <tr>
+            <th>Mesa</th>
+            <th>Invitado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Las filas de asignaciones se insertan dinámicamente desde script.js -->
+        </tbody>
+      </table>
+      <button id="export-button">Exportar CSV</button>
+      <button id="export-image-button">Exportar imagen</button>
+    </div>
+  </div>
+  <!-- El panel de asignaciones se mueve dentro del panel de invitados -->
+  <!-- Script principal -->
+  <!-- Cargar html2canvas para la exportación de la imagen del seating chart -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Cargamos el script principal sin parámetros. Si has actualizado este
+       archivo y no ves los cambios reflejados, puede ser necesario recargar la
+       página con caché limpia (Ctrl + F5). -->
+  <script src="script.js"></script>
+</body>
+</html>
